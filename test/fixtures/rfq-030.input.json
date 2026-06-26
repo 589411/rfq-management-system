@@ -1,0 +1,32 @@
+{
+  "rfqId": "RFQ-030",
+  "annualVolume": 200000,
+  "currency": { "base": "USD", "labor": "THB" },
+  "materials": [
+    { "lineId": "m1", "netUnitCost": 0.3701, "lossPct": 2.0, "lmeLinked": true },
+    { "lineId": "m2", "netUnitCost": 0.019, "lossPct": 2.0 },
+    { "lineId": "m3", "netUnitCost": 0.02015, "lossPct": 1.0 },
+    { "lineId": "m4", "netUnitCost": 0.0285, "lossPct": 2.0 },
+    { "lineId": "m5", "netUnitCost": 0.0219, "lossPct": 1.0 }
+  ],
+  "processes": [
+    { "stepId": "p1", "secPerPc": 3 },
+    { "stepId": "p2", "secPerPc": 6 },
+    { "stepId": "p3", "secPerPc": 10 },
+    { "stepId": "p4", "secPerPc": 15 },
+    { "stepId": "p5", "secPerPc": 8 },
+    { "stepId": "p6", "secPerPc": 5 }
+  ],
+  "laborRatePerMin": 2.6,
+  "efficiencyPct": 90.0,
+  "matShipPct": 3.0,
+  "nre": [],
+  "rates": {
+    "THB": 32.7481,
+    "lmeCopperFrom": 12001.0,
+    "lmeCopperTo": 12500.0,
+    "asOfDate": "2026-04-01"
+  },
+  "steps": [{ "moq": 1000, "marginPct": 50.0 }],
+  "config": { "vatPct": 7.0, "workingDaysPerYear": 264, "minutesPerDay": 480 }
+}

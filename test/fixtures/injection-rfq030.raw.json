@@ -1,0 +1,23 @@
+{
+  "_note": "射出 Adapter 的原始輸入（示範案例 RFQ-030，教學用模擬數據）。Adapter 須把它換算成標準化 CostingMaterial[]/CostingProcess[]。",
+  "ctx": { "thbRate": 32.7481 },
+  "bom": [
+    { "lineId": "m1", "unitPrice": 12.12, "currency": "THB", "usage": 1.0, "lossPct": 2.0 },
+    { "lineId": "m2", "unitPrice": 0.019, "currency": "USD", "usage": 1.0, "lossPct": 2.0 },
+    { "lineId": "m3", "unitPrice": 0.66, "currency": "THB", "usage": 1.0, "lossPct": 1.0 },
+    { "lineId": "m4", "unitPrice": 0.0285, "currency": "USD", "usage": 1.0, "lossPct": 2.0 },
+    { "lineId": "m5", "unitPrice": 0.0219, "currency": "USD", "usage": 1.0, "lossPct": 1.0 }
+  ],
+  "proc": [
+    { "stepId": "p1", "totalSec": 3 },
+    { "stepId": "p2", "totalSec": 6 },
+    { "stepId": "p3", "totalSec": 10 },
+    { "stepId": "p4", "totalSec": 15 },
+    { "stepId": "p5", "totalSec": 8 },
+    { "stepId": "p6", "totalSec": 5 }
+  ],
+  "expect": {
+    "materialCostSum": 0.4597,
+    "processSecSum": 47
+  }
+}

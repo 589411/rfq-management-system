@@ -1,0 +1,43 @@
+{
+  "_說明": "單一料件檔。每看一張圖面 / 一份 Excel，就整理出一個這樣的檔。這是『把亂資料變結構化』的產物，也是餵給 Adapter 的原始輸入。",
+  "partNumber": "（料號）",
+  "drawingVersion": "（圖面版次）",
+  "annualVolume": 0,
+  "sourceRefs": [
+    "drawing: 檔名.pdf 第幾頁",
+    "excel: 檔名.xlsx 工作表/儲存格範圍",
+    "note: 誰的筆記 / 哪次會議"
+  ],
+
+  "bom": [
+    {
+      "lineId": "b1",
+      "section": "（部位，例：本體 / 端子）",
+      "materialType": "（對應 factory-profile 的料種）",
+      "_廠別欄位說明": "下面填你廠別 Adapter 需要的欄位；範例為沖壓",
+      "blankWeightG": 0,
+      "materialUtilPct": 80,
+      "unitPricePerKg": 0,
+      "currency": "THB",
+      "lossPct": 1.0,
+      "note": "（從哪裡讀到的、不確定的地方標註）"
+    }
+  ],
+
+  "processes": [
+    {
+      "stepId": "p1",
+      "stationId": "ST01",
+      "name": "（工序名，對應站點）",
+      "_廠別欄位說明": "範例為沖壓：用 SPM 與站數算每件秒數",
+      "spm": 0,
+      "stations": 1,
+      "setupSec": 0,
+      "note": "（圖面/Excel 沒寫、用假設值的地方一定標註）"
+    }
+  ],
+
+  "_待確認清單": [
+    "把所有『猜的 / 缺的 / 看不懂的』數字列在這裡，上課一起確認後再移除"
+  ]
+}

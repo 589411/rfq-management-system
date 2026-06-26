@@ -1,0 +1,26 @@
+{
+  "_note": "沖壓示範用 CostingInput（教學模擬數據）。這是『Adapter 換算後』的標準化輸入，用來示範同一引擎也能算沖壓。數字非真實公司資料。",
+  "rfqId": "STAMP-DEMO-001",
+  "annualVolume": 500000,
+  "currency": { "base": "USD", "labor": "THB" },
+  "materials": [
+    { "lineId": "s1", "netUnitCost": 0.045327, "lossPct": 1.0 },
+    { "lineId": "s2", "netUnitCost": 0.012, "lossPct": 2.0 }
+  ],
+  "processes": [
+    { "stepId": "sp1", "secPerPc": 0.75 },
+    { "stepId": "sp2", "secPerPc": 1.2 },
+    { "stepId": "sp3", "secPerPc": 5 },
+    { "stepId": "sp4", "secPerPc": 3 }
+  ],
+  "laborRatePerMin": 2.6,
+  "efficiencyPct": 90.0,
+  "matShipPct": 3.0,
+  "nre": [],
+  "rates": { "THB": 32.7481, "asOfDate": "2026-06-01" },
+  "steps": [
+    { "moq": 5000, "marginPct": 35.0 },
+    { "moq": 50000, "marginPct": 28.0 }
+  ],
+  "config": { "vatPct": 7.0, "workingDaysPerYear": 264, "minutesPerDay": 480 }
+}

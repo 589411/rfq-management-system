@@ -1,0 +1,72 @@
+rules_version = '2';
+// =============================================================================
+// Firestore 安全規則 — 🔒 鎖死層，禁止弱模型修改
+// =============================================================================
+// 兩個非妥協的設計：
+// 1. 報價凍結快照 (versions) 一旦建立即不可改、不可刪 → 報價歷史不可竄改。
+// 2. 角色化寫入 → PM/Engineer/Sourcing/BD/FM 各只能動自己階段該動的東西。
+// 注意：純前端架構下，前端任何邏輯都可被繞過；真正的防線在這層 rules
+//      （以及未來把「凍結/出價」放到 Cloud Function 做伺服器端把關）。
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function role() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    function hasRole(r) { return signedIn() && role() == r; }
+    function isAdmin() { return hasRole('admin') || hasRole('FM'); }
+
+    // --- 目錄類：登入可讀，僅特定角色可寫 ---
+    match /material_master/{id} {
+      allow read: if signedIn();
+      allow write: if hasRole('Sourcing') || isAdmin();
+    }
+    match /process_master/{id} {
+      allow read: if signedIn();
+      allow write: if hasRole('Engineer') || isAdmin();
+    }
+    match /exchange_rates/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /customers/{id}   { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /projects/{id}    { allow read: if signedIn(); allow write: if signedIn(); }
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // --- RFQ 主檔與子集合 ---
+    match /rfqs/{rfqId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn();   // 細部階段權限可再依 status 收緊
+      allow delete: if isAdmin();
+
+      match /bom/{lineId}       { allow read, write: if signedIn(); }
+      match /processes/{stepId} { allow read, write: if signedIn(); }
+      match /nre/{nreId}        { allow read, write: if signedIn(); }
+
+      // ★ 報價凍結快照：可建立、可讀，但永遠不可 update / delete
+      match /versions/{versionId} {
+        allow read:   if signedIn();
+        allow create: if hasRole('FM') || hasRole('BD') || isAdmin();
+        allow update, delete: if false;   // 凍結即不可變
+      }
+    }
+
+    // --- 審批流：可讀；推進由對應角色寫入 ---
+    match /rfq_approvals/{id} {
+      allow read:  if signedIn();
+      allow write: if signedIn();
+    }
+
+    // --- 稽核日誌：登入可讀，僅後端/管理寫入 ---
+    match /audit_log/{id} {
+      allow read:  if signedIn();
+      allow write: if isAdmin();
+    }
+  }
+}

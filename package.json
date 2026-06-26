@@ -1,0 +1,17 @@
+{
+  "name": "stamping-rfq",
+  "version": "0.1.0",
+  "description": "沖壓加工廠 RFQ / 報價系統 — 純前端 + Firebase。報價引擎為不變量核心，廠別成本模型為可插拔變動量。",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/quote-engine.test.js",
+    "test:injection": "node --test test/injection-adapter.test.js",
+    "test:stamping": "node --test test/stamping-adapter.test.js",
+    "test:all": "node --test",
+    "quote": "node tools/quote.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

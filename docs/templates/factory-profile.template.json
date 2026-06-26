@@ -1,0 +1,34 @@
+{
+  "_說明": "工廠基本檔。一個工廠填一次、之後所有報價共用。把上課討論出來的站點、費率、效率，固定在這裡。",
+  "factoryId": "（例：stamping-taichung-01）",
+  "factoryType": "stamping（你的廠別：stamping / injection / 你自訂）",
+  "currency": { "base": "USD", "labor": "THB", "_說明": "base=報價幣別, labor=算工費的幣別" },
+  "rates": {
+    "THB": 32.7481,
+    "asOfDate": "YYYY-MM-DD",
+    "_說明": "匯率有時效。報價凍結時要鎖住當下這個值"
+  },
+  "laborRatePerMin": 2.6,
+  "efficiencyPct": 90.0,
+  "matShipPct": 3.0,
+  "config": { "vatPct": 7.0, "workingDaysPerYear": 264, "minutesPerDay": 480 },
+
+  "stations": [
+    {
+      "stationId": "ST01",
+      "name": "（站點名稱，例：沖壓成形）",
+      "method": "（加工方式，例：Progressive Die）",
+      "defaultSetupSec": 0,
+      "_說明": "上課盤點站點時，一站填一列。stepId 之後會對應到這裡"
+    }
+  ],
+
+  "materialTypes": [
+    {
+      "type": "（料種，例：鋼捲 coil / 端子 terminal）",
+      "unit": "（單位，例：kg / pc / m）",
+      "pricingBasis": "per_kg（計價基準：per_kg / per_pc / per_m）",
+      "_說明": "料怎麼算錢，決定 Adapter 怎麼換算每件料成本"
+    }
+  ]
+}

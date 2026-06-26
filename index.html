@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RFQ 報價引擎 — 互動示範</title>
+<style>
+  :root {
+    --navy: #16263f; --navy2: #1f3a5f; --accent: #2f80ed; --green: #1aa564;
+    --red: #d64545; --line: #e3e8ef; --bg: #f4f6fa; --ink: #1d2733; --mut: #6b7785;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg); color: var(--ink); }
+  header { background: var(--navy); color: #fff; padding: 16px 24px; }
+  header h1 { margin: 0; font-size: 18px; letter-spacing: .5px; }
+  header p { margin: 4px 0 0; font-size: 12px; color: #b9c6d6; }
+  .wrap { max-width: 1080px; margin: 20px auto; padding: 0 16px; display: grid;
+    grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .card h2 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .3px;
+    background: var(--navy2); color: #fff; padding: 10px 14px; }
+  .card .body { padding: 14px; }
+  .span2 { grid-column: 1 / -1; }
+  label { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-size: 13px; margin: 7px 0; color: var(--mut); }
+  label input { width: 110px; text-align: right; padding: 5px 7px; border: 1px solid var(--line);
+    border-radius: 6px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+  th { color: var(--mut); font-weight: 600; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  td input { width: 78px; text-align: right; padding: 4px 6px; border: 1px solid var(--line); border-radius: 5px; }
+  .kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .kpi div { background: var(--bg); border-radius: 8px; padding: 10px; text-align: center; }
+  .kpi b { display: block; font-size: 20px; color: var(--navy); }
+  .kpi span { font-size: 11px; color: var(--mut); }
+  .pos { color: var(--green); } .neg { color: var(--red); }
+  .hint { font-size: 11px; color: var(--mut); margin-top: 8px; line-height: 1.5; }
+  .big { font-size: 22px; font-weight: 700; color: var(--accent); }
+  footer { text-align: center; font-size: 11px; color: var(--mut); padding: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>RFQ 報價引擎 — 互動示範</h1>
+  <p>純前端，直接呼叫 <code>src/engine/quote-engine.js</code>。所有數字為教學用模擬數據。改任一欄位即時重算。</p>
+</header>
+
+<div class="wrap">
+  <section class="card">
+    <h2>全域參數</h2>
+    <div class="body" id="params"></div>
+  </section>
+
+  <section class="card">
+    <h2>報價結果</h2>
+    <div class="body">
+      <div class="kpi">
+        <div><b id="kUnit">—</b><span>單位成本 (USD)</span></div>
+        <div><b id="kSell">—</b><span>售價 (USD)</span></div>
+        <div><b id="kHead">—</b><span>建議人力</span></div>
+      </div>
+      <table style="margin-top:12px">
+        <tr><td>材料成本</td><td id="bMat"></td></tr>
+        <tr><td>＋ 損耗</td><td id="bLoss"></td></tr>
+        <tr><td>＋ 料運費</td><td id="bShip"></td></tr>
+        <tr><td>＋ 工序成本</td><td id="bProc"></td></tr>
+      </table>
+      <div class="hint" id="manHint"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>材料（每件，USD）</h2>
+    <div class="body"><table id="matTable"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>工序（每件秒數）</h2>
+    <div class="body"><table id="procTable"></table></div>
+  </section>
+
+  <section class="card span2">
+    <h2>階梯報價</h2>
+    <div class="body"><table id="stepTable"></table></div>
+  </section>
+
+  <section class="card span2">
+    <h2>匯率敏感度（售價已報出，匯率變動 → 毛利變動）</h2>
+    <div class="body"><table id="sensTable"></table>
+      <div class="hint">USD 走弱（匯率↓）→ 料/工成本升 → 毛利被壓縮；USD 走強則相反。報價前看這張表，就知道匯率風險有多大。</div>
+    </div>
+  </section>
+</div>
+
+<footer>RFQ Management — 報價引擎互動示範 · 開源教學專案 · 數據皆為模擬</footer>
+
+<script type="module">
+import { computeQuote } from './src/engine/quote-engine.js';
+
+// 示範案例 RFQ-030（教學用模擬數據）
+const input = {
+  rfqId: 'RFQ-030', annualVolume: 200000, currency: { base: 'USD', labor: 'THB' },
+  materials: [
+    { lineId: 'm1', netUnitCost: 0.3701, lossPct: 2.0, lmeLinked: true },
+    { lineId: 'm2', netUnitCost: 0.019, lossPct: 2.0 },
+    { lineId: 'm3', netUnitCost: 0.02015, lossPct: 1.0 },
+    { lineId: 'm4', netUnitCost: 0.0285, lossPct: 2.0 },
+    { lineId: 'm5', netUnitCost: 0.0219, lossPct: 1.0 },
+  ],
+  processes: [
+    { stepId: 'p1', secPerPc: 3 }, { stepId: 'p2', secPerPc: 6 }, { stepId: 'p3', secPerPc: 10 },
+    { stepId: 'p4', secPerPc: 15 }, { stepId: 'p5', secPerPc: 8 }, { stepId: 'p6', secPerPc: 5 },
+  ],
+  laborRatePerMin: 2.6, efficiencyPct: 90.0, matShipPct: 3.0, nre: [],
+  rates: { THB: 32.7481, lmeCopperFrom: 12001.0, lmeCopperTo: 12500.0, asOfDate: '2026-04-01' },
+  steps: [{ moq: 1000, marginPct: 50.0 }, { moq: 5000, marginPct: 40.0 }, { moq: 20000, marginPct: 30.0 }],
+  config: { vatPct: 7.0, workingDaysPerYear: 264, minutesPerDay: 480 },
+};
+
+const $ = (id) => document.getElementById(id);
+const f2 = (n) => n.toFixed(2); const f4 = (n) => n.toFixed(4);
+
+function buildParams() {
+  const fields = [
+    ['年用量', 'annualVolume', 1], ['效率 %', 'efficiencyPct', 0.1],
+    ['工費率 (THB/分)', 'laborRatePerMin', 0.01], ['料運費 %', 'matShipPct', 0.1],
+    ['THB 匯率', 'rates.THB', 0.0001],
+  ];
+  $('params').innerHTML = fields.map(([lab, path, step]) =>
+    `<label>${lab}<input type="number" step="${step}" data-path="${path}" value="${getPath(path)}"></label>`).join('');
+  $('params').querySelectorAll('input').forEach((el) =>
+    el.addEventListener('input', () => { setPath(el.dataset.path, parseFloat(el.value) || 0); render(); }));
+}
+const getPath = (p) => p.split('.').reduce((o, k) => o[k], input);
+const setPath = (p, v) => { const ks = p.split('.'); const last = ks.pop(); ks.reduce((o, k) => o[k], input)[last] = v; };
+
+function buildEditableTables() {
+  $('matTable').innerHTML = '<tr><th>料</th><th>每件成本</th><th>損耗%</th></tr>' +
+    input.materials.map((m, i) =>
+      `<tr><td>${m.lineId}</td>
+        <td><input type="number" step="0.0001" data-i="${i}" data-k="netUnitCost" value="${m.netUnitCost}"></td>
+        <td><input type="number" step="0.1" data-i="${i}" data-k="lossPct" value="${m.lossPct}"></td></tr>`).join('');
+  $('procTable').innerHTML = '<tr><th>工序</th><th>每件秒數</th></tr>' +
+    input.processes.map((p, i) =>
+      `<tr><td>${p.stepId}</td>
+        <td><input type="number" step="1" data-i="${i}" data-k="secPerPc" value="${p.secPerPc}"></td></tr>`).join('');
+  $('matTable').querySelectorAll('input').forEach((el) => el.addEventListener('input', () => {
+    input.materials[+el.dataset.i][el.dataset.k] = parseFloat(el.value) || 0; render(); }));
+  $('procTable').querySelectorAll('input').forEach((el) => el.addEventListener('input', () => {
+    input.processes[+el.dataset.i][el.dataset.k] = parseFloat(el.value) || 0; render(); }));
+}
+
+function render() {
+  const r = computeQuote(input);
+  $('kUnit').textContent = f4(r.unitCost.base);
+  $('kSell').textContent = f4(r.steps[0].sellBase);
+  $('kHead').textContent = r.manpower.headcount + ' 人';
+  $('bMat').textContent = f4(r.breakdown.materialCost);
+  $('bLoss').textContent = f4(r.breakdown.materialLoss);
+  $('bShip').textContent = f4(r.breakdown.materialShipping);
+  $('bProc').textContent = f4(r.breakdown.processCost);
+  $('manHint').textContent = `takt time ${r.manpower.taktTimeMin} 分 / 件 · 日產量 ${r.manpower.dailyVolume} 件 · 凍結匯率 THB ${r.frozenRates.THB}`;
+
+  $('stepTable').innerHTML = '<tr><th>MOQ</th><th>毛利%</th><th>售價 USD</th><th>售價 THB</th><th>含稅 THB</th></tr>' +
+    r.steps.map((s) => `<tr><td>${s.moq.toLocaleString()}</td><td>${s.marginPct}</td>
+      <td>${f4(s.sellBase)}</td><td>${f2(s.sellLabor)}</td><td>${f2(s.sellLaborVat)}</td></tr>`).join('');
+
+  $('sensTable').innerHTML = '<tr><th>匯率情境</th><th>單位成本</th><th>毛利%</th><th>Δ毛利 (pp)</th></tr>' +
+    r.sensitivity.map((x) => {
+      const cls = x.deltaMarginPp >= 0 ? 'pos' : 'neg';
+      const sign = x.ratePct > 0 ? '+' : '';
+      return `<tr><td>rate ${sign}${x.ratePct}%</td><td>${f4(x.unitCost)}</td>
+        <td>${f2(x.marginPct)}</td><td class="${cls}">${x.deltaMarginPp >= 0 ? '+' : ''}${f2(x.deltaMarginPp)}</td></tr>`;
+    }).join('');
+}
+
+buildParams(); buildEditableTables(); render();
+</script>
+</body>
+</html>

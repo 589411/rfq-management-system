@@ -1,0 +1,18 @@
+{
+  "_note": "示範案例 RFQ-030 的基準值（教學用模擬數據，非真實公司資料）。引擎輸出須在 tolerance 0.0002 內吻合。",
+  "unitCost": { "base": 0.5516, "labor": 18.06 },
+  "breakdown": {
+    "materialCost": 0.4597,
+    "materialLoss": 0.0088,
+    "materialShipping": 0.0141,
+    "processCost": 0.0691
+  },
+  "step0": {
+    "moq": 1000,
+    "marginPct": 50.0,
+    "sellBase": 1.1032,
+    "sellLabor": 36.13,
+    "sellLaborVat": 38.66
+  },
+  "manpower": { "headcount": 6, "taktTimeMin": 0.57, "dailyVolume": 757.6 }
+}
